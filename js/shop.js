@@ -1,210 +1,300 @@
-"use strict";
+/* ==========================================================================
+   SHOP PAGE — 상품 목록 렌더링, 필터, 정렬, 페이지네이션
+   (상품 데이터는 products.js, 공통 헤더·메뉴는 common.js)
+   ========================================================================== */
+(() => {
+  "use strict";
 
-/* ════════════════ 1. 띠배너 닫기 ════════════════ */
-document.getElementById("banner-close").addEventListener("click", function () {
-  var banner = document.getElementById("top-banner");
-  if (banner) {
-    banner.style.display = "none";
+  const IMAGE_PATH = "../images/shop/";
+  const PAGE_SIZE = 8; // 데스크톱 한 페이지 상품 수
+  const MOBILE_STEP = 6; // 모바일 MORE 버튼 한 번에 추가되는 상품 수
+  const WISH_KEY = "unove-wishlist";
+
+  const SORTERS = {
+    recommend: (a, b) => a.rank - b.rank,
+    reviews: (a, b) => b.reviews - a.reviews,
+    priceHigh: (a, b) => b.price - a.price,
+    priceLow: (a, b) => a.price - b.price,
+  };
+
+  const mobileQuery = window.matchMedia("(max-width: 768px)");
+  const params = new URLSearchParams(window.location.search);
+
+  const state = {
+    tab: normalizeTab(params.get("cat")),
+    category: "전체",
+    sort: "recommend",
+    page: 1,
+    mobileVisible: MOBILE_STEP,
+    wishlist: loadWishlist(),
+    cart: new Set(),
+  };
+
+  /* ════════════════ DOM ════════════════ */
+  const grid = document.querySelector("#product-grid");
+  const itemCount = document.querySelector(".item-count");
+  const pagination = document.querySelector("#pagination");
+  const moreBtn = document.querySelector("#more-btn");
+  const tabButtons = document.querySelectorAll(".cat-btn");
+  const filterButtons = document.querySelectorAll(".sf-btn, .pill");
+  const sortBtn = document.querySelector("#sort-btn");
+  const sortLabel = document.querySelector("#sort-label");
+  const sortDropdown = document.querySelector("#sort-dropdown");
+  const sortOptions = document.querySelectorAll(".sort-opt");
+
+  /* ════════════════ 유틸 ════════════════ */
+  function normalizeTab(value) {
+    const tabs = ["ALL", "BEST", "NEW", "SET/GIFT"];
+    const upper = (value || "").toUpperCase();
+    return tabs.includes(upper) ? upper : "ALL";
   }
-});
 
-/* ════════════════ 데스크톱 통합 Mega Menu ════════════════ */
-var headerDesktop = document.getElementById("header-desktop");
-var desktopNav = headerDesktop && headerDesktop.querySelector(".desktop-nav");
-var megaMenu = headerDesktop && headerDesktop.querySelector(".mega-menu");
-var megaMenuInner = megaMenu && megaMenu.querySelector(".mega-menu-inner");
-var megaMenuColumns = megaMenu
-  ? megaMenu.querySelectorAll(".mega-menu-column")
-  : [];
-var primaryMenuLinks = desktopNav
-  ? desktopNav.querySelectorAll(".gnb > li > a")
-  : [];
+  function formatPrice(value) {
+    return value.toLocaleString("ko-KR");
+  }
 
-function alignMegaMenuColumns() {
-  if (!megaMenuInner) return;
-  var innerRect = megaMenuInner.getBoundingClientRect();
-  primaryMenuLinks.forEach(function (link, index) {
-    var column = megaMenuColumns[index];
-    if (!column) return;
-    var linkRect = link.getBoundingClientRect();
-    var centerX = linkRect.left + linkRect.width / 2 - innerRect.left;
-    column.style.setProperty("--column-center-x", centerX + "px");
-  });
-}
+  function loadWishlist() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(WISH_KEY)) || []);
+    } catch {
+      return new Set();
+    }
+  }
 
-function setMegaMenu(open) {
-  if (!headerDesktop) return;
-  if (open) alignMegaMenuColumns();
-  headerDesktop.classList.toggle("is-mega-open", open);
-  if (megaMenu) megaMenu.setAttribute("aria-hidden", String(!open));
-  primaryMenuLinks.forEach(function (link) {
-    link.setAttribute("aria-expanded", String(open));
-  });
-}
+  function saveWishlist() {
+    try {
+      localStorage.setItem(WISH_KEY, JSON.stringify([...state.wishlist]));
+    } catch {
+      /* 저장소를 쓸 수 없는 환경에서는 무시 */
+    }
+  }
 
-if (megaMenu) megaMenu.setAttribute("aria-hidden", "true");
-primaryMenuLinks.forEach(function (link) {
-  link.setAttribute("aria-haspopup", "true");
-});
-if (desktopNav)
-  desktopNav.addEventListener("mouseenter", function () {
-    setMegaMenu(true);
-  });
-if (headerDesktop)
-  headerDesktop.addEventListener("mouseleave", function () {
-    setMegaMenu(false);
-  });
-if (desktopNav)
-  desktopNav.addEventListener("focusin", function () {
-    setMegaMenu(true);
-  });
-if (headerDesktop) {
-  headerDesktop.addEventListener("focusout", function (event) {
-    if (!headerDesktop.contains(event.relatedTarget)) setMegaMenu(false);
-  });
-}
-window.addEventListener("resize", alignMegaMenuColumns);
+  function escapeHTML(text) {
+    return String(text).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[ch]);
+  }
 
-/* ════════════════ 2. 대메뉴 카테고리 탭 ════════════════ */
-document.querySelectorAll(".cat-btn").forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    document.querySelectorAll(".cat-btn").forEach(function (b) {
-      b.classList.remove("active");
+  /* ════════════════ 데이터 가공 ════════════════ */
+  function getFilteredProducts() {
+    return PRODUCTS.filter((p) => state.tab === "ALL" || p.tags.includes(state.tab))
+      .filter((p) => state.category === "전체" || p.category === state.category)
+      .sort(SORTERS[state.sort]);
+  }
+
+  /* ════════════════ 렌더링 ════════════════ */
+  function cardTemplate(product) {
+    const wished = state.wishlist.has(product.id);
+    const inCart = state.cart.has(product.id);
+    const fullName = `${product.brand} ${product.name}`;
+    const oldPrice = product.originalPrice
+      ? `<p class="card-price-old"><span class="sr-only">정가 </span>${formatPrice(product.originalPrice)}원</p>`
+      : "";
+
+    return `
+      <article class="card" data-id="${product.id}">
+        <div class="card-img">
+          <img src="${IMAGE_PATH}${product.image}" alt="${escapeHTML(fullName)}" loading="lazy" decoding="async" />
+        </div>
+        <div class="card-info">
+          <div class="card-txt">
+            <h3 class="card-name"><span class="brand-name">${escapeHTML(product.brand)} </span>${escapeHTML(product.name)}</h3>
+            <p class="card-desc">${escapeHTML(product.desc)}</p>
+            <div class="price-row">
+              <p class="card-price"><span class="sr-only">판매가 </span>${formatPrice(product.price)}<span>원</span></p>
+              ${oldPrice}
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="wish-btn${wished ? " is-active" : ""}" aria-pressed="${wished}" aria-label="${escapeHTML(fullName)} 위시리스트">
+              <i class="fa-${wished ? "solid" : "regular"} fa-heart" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="cart-btn${inCart ? " is-active" : ""}" aria-pressed="${inCart}" aria-label="${escapeHTML(fullName)} 장바구니 담기">
+              <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function renderPagination(totalPages) {
+    if (!pagination) return;
+    if (totalPages <= 1) {
+      pagination.innerHTML = "";
+      return;
+    }
+
+    const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
+      .map((n) => {
+        const current = n === state.page;
+        return `<button type="button" class="pg-btn${current ? " active" : ""}" data-page="${n}" aria-label="${n}페이지"${current ? ' aria-current="page"' : ""}>${n}</button>`;
+      })
+      .join("");
+
+    pagination.innerHTML = `
+      <button type="button" class="pg-arrow" data-page="${state.page - 1}" aria-label="이전 페이지"${state.page === 1 ? " disabled" : ""}>
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+      </button>
+      ${pages}
+      <button type="button" class="pg-arrow" data-page="${state.page + 1}" aria-label="다음 페이지"${state.page === totalPages ? " disabled" : ""}>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>`;
+  }
+
+  function render() {
+    const products = getFilteredProducts();
+    const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+    state.page = Math.min(state.page, totalPages);
+
+    // 데스크톱은 페이지 단위, 모바일은 MORE 버튼으로 이어 보기
+    const visible = mobileQuery.matches
+      ? products.slice(0, state.mobileVisible)
+      : products.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
+
+    if (itemCount) itemCount.textContent = `${products.length} ITEMS`;
+
+    grid.innerHTML = visible.length
+      ? visible.map(cardTemplate).join("")
+      : `<p class="empty-state">조건에 맞는 상품이 없어요.</p>`;
+
+    renderPagination(totalPages);
+    if (moreBtn) {
+      moreBtn.hidden = !mobileQuery.matches || state.mobileVisible >= products.length;
+    }
+  }
+
+  // 필터·정렬이 바뀌면 첫 페이지부터 다시 보여준다
+  function resetPaging() {
+    state.page = 1;
+    state.mobileVisible = MOBILE_STEP;
+  }
+
+  /* ════════════════ 상단 탭 (ALL / BEST / NEW / SET/GIFT) ════════════════ */
+  function syncTabs() {
+    tabButtons.forEach((btn) => {
+      const isActive = btn.dataset.cat === state.tab;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
     });
-    btn.classList.add("active");
-  });
-});
+  }
 
-/* ════════════════ 3. 데스크톱 서브필터 ════════════════ */
-document.querySelectorAll(".sf-btn").forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    var val = btn.dataset.val;
-    document.querySelectorAll(".sf-btn").forEach(function (b) {
-      b.classList.remove("active");
-    });
-    btn.classList.add("active");
-    document.querySelectorAll(".pill").forEach(function (p) {
-      p.classList.toggle("active", p.dataset.val === val);
-    });
-  });
-});
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.tab = btn.dataset.cat;
+      resetPaging();
+      syncTabs();
+      render();
 
-/* ════════════════ 4. 모바일 필터 💊 (Pills) ════════════════ */
-document.querySelectorAll(".pill").forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    var val = btn.dataset.val;
-    document.querySelectorAll(".pill").forEach(function (b) {
-      b.classList.remove("active");
-    });
-    btn.classList.add("active");
-    document.querySelectorAll(".sf-btn").forEach(function (b) {
-      b.classList.toggle("active", b.dataset.val === val);
-    });
-  });
-});
-
-/* ════════════════ 5. 정렬 드롭다운 제어 ════════════════ */
-var sortBtn = document.getElementById("sort-btn");
-var sortLabel = document.getElementById("sort-label");
-var sortDropdown = document.getElementById("sort-dropdown");
-
-if (sortBtn && sortDropdown) {
-  sortBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    var isExpanded = sortDropdown.style.display === "block";
-    sortDropdown.style.display = isExpanded ? "none" : "block";
-  });
-
-  document.querySelectorAll(".sort-opt").forEach(function (opt) {
-    opt.addEventListener("click", function () {
-      sortLabel.textContent = opt.textContent;
-      sortDropdown.style.display = "none";
+      // 새로고침·공유해도 같은 탭이 보이도록 주소에 반영
+      const url = new URL(window.location.href);
+      if (state.tab === "ALL") url.searchParams.delete("cat");
+      else url.searchParams.set("cat", state.tab);
+      history.replaceState(null, "", url);
     });
   });
 
-  document.addEventListener("click", function () {
-    sortDropdown.style.display = "none";
-  });
-}
-
-/* ════════════════ 6. 페이지네이션 숫자 탭 ════════════════ */
-document.querySelectorAll(".pg-btn").forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    document.querySelectorAll(".pg-btn").forEach(function (b) {
-      b.classList.remove("active");
+  /* ════════════════ 카테고리 필터 (데스크톱 버튼 + 모바일 pill 동기화) ════════════════ */
+  function syncFilters() {
+    filterButtons.forEach((btn) => {
+      const isActive = btn.dataset.val === state.category;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
     });
-    btn.classList.add("active");
-  });
-});
+  }
 
-/* ════════════════ 7. 맨 위로 가기 (Top) ════════════════ */
-var btnTop = document.getElementById("btn-top");
-if (btnTop) {
-  btnTop.addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.category = btn.dataset.val;
+      resetPaging();
+      syncFilters();
+      render();
+    });
   });
-}
 
-/* ════════════════ 8. 위시리스트 폰트어썸 토글 최적화 ════════════════ */
-document.querySelectorAll(".wish-btn").forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    var icon = btn.querySelector("i");
-    if (icon) {
-      if (icon.classList.contains("fa-regular")) {
-        icon.classList.remove("fa-regular");
-        icon.classList.add("fa-solid");
-        icon.style.color = "#e11d48";
-      } else {
-        icon.classList.remove("fa-solid");
-        icon.classList.add("fa-regular");
-        icon.style.color = "";
-      }
+  /* ════════════════ 정렬 드롭다운 ════════════════ */
+  function setSortOpen(open) {
+    sortDropdown?.classList.toggle("is-open", open);
+    sortBtn?.setAttribute("aria-expanded", String(open));
+  }
+
+  sortBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const willOpen = !sortDropdown.classList.contains("is-open");
+    setSortOpen(willOpen);
+    if (willOpen) sortDropdown.querySelector('[aria-current="true"]')?.focus();
+  });
+
+  sortOptions.forEach((opt) => {
+    opt.addEventListener("click", () => {
+      state.sort = opt.dataset.sort;
+      sortOptions.forEach((o) => o.setAttribute("aria-current", String(o === opt)));
+      sortLabel.textContent = opt.textContent.trim();
+      setSortOpen(false);
+      sortBtn.focus();
+      resetPaging();
+      render();
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".sort-wrap")) setSortOpen(false);
+  });
+
+  document.querySelector(".sort-wrap")?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      setSortOpen(false);
+      sortBtn.focus();
     }
   });
-});
 
-document.addEventListener("DOMContentLoaded", () => {
-  // 1. 요소 선택
-  const mobileMenuBtn = document.querySelector(".mobile-menu-btn");
-  const drawerCloseBtn = document.querySelector(".drawer-close-btn");
-  const menuDrawer = document.querySelector(".mobile-menu-drawer");
-  const menuOverlay = document.querySelector(".mobile-menu-overlay");
-  const toggleSubBtns = document.querySelectorAll(".toggle-sub-btn");
-
-  // 2. 모바일 메뉴 열기 함수
-  const openMenu = () => {
-    menuDrawer.classList.add("active");
-    menuOverlay.classList.add("active");
-    document.body.style.overflow = "hidden"; // 메뉴 열렸을 때 뒤쪽 스크롤 방지
-  };
-
-  // 3. 모바일 메뉴 닫기 함수
-  const closeMenu = () => {
-    menuDrawer.classList.remove("active");
-    menuOverlay.classList.remove("active");
-    document.body.style.overflow = ""; // 스크롤 다시 복구
-  };
-
-  // 4. 이벤트 리스너 등록 (열기 / 닫기)
-  if (mobileMenuBtn) mobileMenuBtn.addEventListener("click", openMenu);
-  if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", closeMenu);
-  if (menuOverlay) menuOverlay.addEventListener("click", closeMenu);
-
-  // 5. 모바일 서브메뉴 아코디언 토글 (하위 메뉴 열기/닫기)
-  toggleSubBtns.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation(); // 부모 링크 이동 이벤트 방지
-      const parentLi = btn.closest("li");
-
-      if (parentLi) {
-        // 다른 메뉴를 닫고 싶다면 아래 주석을 해제하세요.
-        /*
-                document.querySelectorAll('.mobile-gnb > li').forEach(item => {
-                    if (item !== parentLi) item.classList.remove('open');
-                });
-                */
-        parentLi.classList.toggle("open");
-      }
-    });
+  /* ════════════════ 페이지네이션 / MORE ════════════════ */
+  pagination?.addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-page]");
+    if (!btn || btn.disabled) return;
+    state.page = Number(btn.dataset.page);
+    render();
+    document.querySelector("#sub-nav")?.scrollIntoView({ block: "start" });
   });
-});
+
+  moreBtn?.addEventListener("click", () => {
+    state.mobileVisible += MOBILE_STEP;
+    render();
+  });
+
+  mobileQuery.addEventListener("change", () => {
+    resetPaging();
+    render();
+  });
+
+  /* ════════════════ 위시리스트 / 장바구니 토글 (이벤트 위임) ════════════════ */
+  grid?.addEventListener("click", (event) => {
+    const btn = event.target.closest(".wish-btn, .cart-btn");
+    if (!btn) return;
+    const id = Number(btn.closest(".card").dataset.id);
+    const isWish = btn.classList.contains("wish-btn");
+    const set = isWish ? state.wishlist : state.cart;
+
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+
+    const isActive = set.has(id);
+    btn.classList.toggle("is-active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+
+    if (isWish) {
+      const icon = btn.querySelector("i");
+      icon?.classList.toggle("fa-solid", isActive);
+      icon?.classList.toggle("fa-regular", !isActive);
+      saveWishlist();
+    }
+  });
+
+  /* ════════════════ 초기 렌더 ════════════════ */
+  syncTabs();
+  syncFilters();
+  render();
+})();

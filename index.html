@@ -3,18 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UNOVE</title>
+    <title>UNOVE — 어노브 공식 스토어 리디자인</title>
+    <meta
+      name="description"
+      content="헤어·바디·프래그런스 브랜드 어노브(UNOVE) 공식몰을 반응형으로 다시 디자인한 포트폴리오 프로젝트입니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="UNOVE 웹사이트 리디자인" />
+    <meta
+      property="og:description"
+      content="어노브 공식몰 반응형 리디자인 포트폴리오 (비상업적 학습용)"
+    />
+    <meta property="og:image" content="./images/main/hero-desktop-01.webp" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap"
     />
+    <link rel="stylesheet" href="./css/common.css" />
     <link rel="stylesheet" href="./css/index.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
+    <script src="./js/common.js" defer></script>
     <script src="./js/index.js" defer></script>
   </head>
   <body>
@@ -50,10 +64,10 @@
             </button>
           </div>
           <ul class="mobile-submenu">
-            <li><a href="#">ALL</a></li>
-            <li><a href="#">BEST</a></li>
-            <li><a href="#">NEW</a></li>
-            <li><a href="#">SET/GIFT</a></li>
+            <li><a href="./html/shop.html">ALL</a></li>
+            <li><a href="./html/shop.html?cat=BEST">BEST</a></li>
+            <li><a href="./html/shop.html?cat=NEW">NEW</a></li>
+            <li><a href="./html/shop.html?cat=SET/GIFT">SET/GIFT</a></li>
           </ul>
         </li>
         <li>
@@ -127,9 +141,9 @@
             <div class="mega-menu-column">
               <ul>
                 <li><a href="./html/shop.html">ALL</a></li>
-                <li><a href="#">BEST</a></li>
-                <li><a href="#">NEW</a></li>
-                <li><a href="#">SET/GIFT</a></li>
+                <li><a href="./html/shop.html?cat=BEST">BEST</a></li>
+                <li><a href="./html/shop.html?cat=NEW">NEW</a></li>
+                <li><a href="./html/shop.html?cat=SET/GIFT">SET/GIFT</a></li>
               </ul>
             </div>
             <div class="mega-menu-column" aria-hidden="true"></div>
@@ -166,95 +180,96 @@
     <!-- 메인 컨텐츠 영역 -->
     <main>
       <!-- 히어로 슬라이더 -->
-      <div id="hero">
+      <div id="hero" role="region" aria-roledescription="carousel" aria-label="메인 배너">
         <div class="slider-container">
           <div class="slide is-active">
             <picture>
               <source
-                media="(max-width: 640px)"
+                media="(max-width: 768px)"
                 srcset="./images/main/hero-mobile-01.webp"
               />
               <source
-                media="(max-width: 1280px)"
+                media="(max-width: 1200px)"
                 srcset="./images/main/hero-tablet-01.webp"
               />
               <img
                 src="./images/main/hero-desktop-01.webp"
-                id="hero-desktop-img"
-                alt="어노브 메인 화보 1"
+                alt="NEW Sleek on the go — 어노브 프리즈카밍 출시"
               />
             </picture>
           </div>
           <div class="slide">
             <picture>
               <source
-                media="(max-width: 640px)"
+                media="(max-width: 768px)"
                 srcset="./images/main/hero-mobile-02.webp"
               />
               <source
-                media="(max-width: 1280px)"
+                media="(max-width: 1200px)"
                 srcset="./images/main/hero-tablet-02.webp"
               />
               <img
                 src="./images/main/hero-desktop-02.webp"
-                alt="어노브 메인 화보 2"
+                alt="BARE GLOW — NEW 어노브 글로우 핸드크림"
               />
             </picture>
           </div>
           <div class="slide">
             <picture>
               <source
-                media="(max-width: 640px)"
+                media="(max-width: 768px)"
                 srcset="./images/main/hero-mobile-03.webp"
               />
               <source
-                media="(max-width: 1280px)"
+                media="(max-width: 1200px)"
                 srcset="./images/main/hero-tablet-03.webp"
               />
               <img
                 src="./images/main/hero-desktop-03.webp"
-                alt="어노브 메인 화보 3"
+                alt="BARE GLOW — NEW 어노브 글로우 바디 로션"
               />
             </picture>
           </div>
           <div class="slide">
             <picture>
               <source
-                media="(max-width: 640px)"
+                media="(max-width: 768px)"
                 srcset="./images/main/hero-mobile-04.webp"
               />
               <source
-                media="(max-width: 1280px)"
+                media="(max-width: 1200px)"
                 srcset="./images/main/hero-tablet-04.webp"
               />
               <img
                 src="./images/main/hero-desktop-04.webp"
-                alt="어노브 메인 화보 4"
+                alt="The Pinnacle of Your Elegance — 어노브 오 드 퍼퓸"
               />
             </picture>
           </div>
           <div class="slide">
             <picture>
               <source
-                media="(max-width: 640px)"
+                media="(max-width: 768px)"
                 srcset="./images/main/hero-mobile-05.webp"
               />
               <source
-                media="(max-width: 1280px)"
+                media="(max-width: 1200px)"
                 srcset="./images/main/hero-tablet-05.webp"
               />
               <img
                 src="./images/main/hero-desktop-05.webp"
-                alt="어노브 메인 화보 5"
+                alt="I'M MUSE — 잔향까지 부드러운 어노브 헤어 퍼퓸"
               />
             </picture>
           </div>
 
-          <div class="slider-indicator" aria-hidden="true">
-            <span class="current-slide">01</span>
-            <i><b></b></i>
-            <span class="desktop-last">05</span>
-            <span class="tablet-last">05</span>
+          <div class="slider-indicator">
+            <span class="current-slide" aria-hidden="true">01</span>
+            <i aria-hidden="true"><b></b></i>
+            <span class="last-slide" aria-hidden="true">05</span>
+            <button type="button" class="slider-toggle" aria-label="슬라이드 일시정지">
+              <i class="fa-solid fa-pause"></i>
+            </button>
           </div>
         </div>
       </div>
@@ -381,25 +396,25 @@
         </video>
         <div class="thumbs" aria-label="브랜드 이미지 선택">
           <button type="button" class="is-active">
-            <img src="./images/main/story-thumb-0.webp" loading="lazy" alt="화보영상 1" />
+            <img src="./images/main/story-thumb-0.webp" loading="lazy" alt="브랜드 영상" />
           </button>
           <button type="button" data-full="./images/main/story-1.webp">
-            <img src="./images/main/story-thumb-1.webp" loading="lazy" alt="화보 2" />
+            <img src="./images/main/story-thumb-1.webp" loading="lazy" alt="어노브 헤어케어 제품 라인업 화보" />
           </button>
           <button type="button" data-full="./images/main/story-2.webp">
-            <img src="./images/main/story-thumb-2.webp" loading="lazy" alt="화보 3" />
+            <img src="./images/main/story-thumb-2.webp" loading="lazy" alt="어노브 트리트먼트를 든 모델 화보" />
           </button>
           <button type="button" data-full="./images/main/story-3.webp">
-            <img src="./images/main/story-thumb-3.webp" loading="lazy" alt="화보 4" />
+            <img src="./images/main/story-thumb-3.webp" loading="lazy" alt="딥 데미지 트리트먼트 EX 리필 파우치 화보" />
           </button>
           <button type="button" data-full="./images/main/story-4.webp">
-            <img src="./images/main/story-thumb-4.webp" loading="lazy" alt="화보 5" />
+            <img src="./images/main/story-thumb-4.webp" loading="lazy" alt="어노브 헤어 오일을 든 모델 화보" />
           </button>
           <button type="button" data-full="./images/main/story-5.webp">
-            <img src="./images/main/story-thumb-5.webp" loading="lazy" alt="화보 6" />
+            <img src="./images/main/story-thumb-5.webp" loading="lazy" alt="어노브 실크 헤어 오일 에센스 제품 화보" />
           </button>
           <button type="button" data-full="./images/main/story-6.webp">
-            <img src="./images/main/story-thumb-6.webp" loading="lazy" alt="화보 7" />
+            <img src="./images/main/story-thumb-6.webp" loading="lazy" alt="흰 드레스를 입은 모델 화보" />
           </button>
         </div>
       </section>
@@ -426,15 +441,15 @@
             class="review-nav prev"
             aria-label="이전 리뷰"
           ></button>
-          <div class="review-strip" aria-label="포토 리뷰 목록">
-            <img src="./images/main/review-1.webp" loading="lazy" decoding="async" alt="포토 리뷰 1" />
-            <img src="./images/main/review-2.webp" loading="lazy" decoding="async" alt="포토 리뷰 2" />
-            <img src="./images/main/review-3.webp" loading="lazy" decoding="async" alt="포토 리뷰 3" />
-            <img src="./images/main/review-4.webp" loading="lazy" decoding="async" alt="포토 리뷰 4" />
-            <img src="./images/main/review-5.webp" loading="lazy" decoding="async" alt="포토 리뷰 5" />
-            <img src="./images/main/review-6.webp" loading="lazy" decoding="async" alt="포토 리뷰 6" />
-            <img src="./images/main/review-7.webp" loading="lazy" decoding="async" alt="포토 리뷰 7" />
-            <img src="./images/main/review-8.webp" loading="lazy" decoding="async" alt="포토 리뷰 8" />
+          <div class="review-strip" role="region" aria-label="포토 리뷰 목록" tabindex="0">
+            <img src="./images/main/review-1.webp" loading="lazy" decoding="async" alt="가방에서 어노브 제품을 꺼내는 고객 리뷰 사진" />
+            <img src="./images/main/review-2.webp" loading="lazy" decoding="async" alt="어노브 트리트먼트를 들고 있는 고객 리뷰 사진" />
+            <img src="./images/main/review-3.webp" loading="lazy" decoding="async" alt="어노브 아임뮤즈 기프트 세트 구성품 리뷰 사진" />
+            <img src="./images/main/review-4.webp" loading="lazy" decoding="async" alt="어노브 헤어 제품을 손에 덜어 바르는 리뷰 사진" />
+            <img src="./images/main/review-5.webp" loading="lazy" decoding="async" alt="어노브 헤어케어 제품을 모아 찍은 리뷰 사진" />
+            <img src="./images/main/review-6.webp" loading="lazy" decoding="async" alt="어노브 글로우 크리미 바디스크럽 제형 리뷰 사진" />
+            <img src="./images/main/review-7.webp" loading="lazy" decoding="async" alt="헤어 피니싱 스틱으로 잔머리를 정리하는 리뷰 사진" />
+            <img src="./images/main/review-8.webp" loading="lazy" decoding="async" alt="어노브 글로우 제품과 꽃을 함께 연출한 리뷰 사진" />
           </div>
           <button
             type="button"
@@ -451,7 +466,7 @@
         <div class="footer-info">
           <strong class="footer-logo">UNOVE</strong>
           <nav aria-label="푸터 약관 메뉴">
-            <a href="#">홈</a>
+            <a href="./index.html">홈</a>
             <a href="#">이용약관</a>
             <a href="#"><b>개인정보처리방침</b></a>
             <a href="#">이용안내</a>
@@ -476,6 +491,10 @@
             무단으로 복제, 배포하는 경우에는 저작권법에 의하여 처벌을 받을 수
             있습니다.
           </p>
+          <p class="disclaimer">
+            ※ 이 사이트는 포트폴리오용으로 제작한 비상업적 리디자인
+            프로젝트이며, 실제 어노브 공식몰이 아닙니다.
+          </p>
         </div>
         <div class="cs">
           <h2>CS CENTER</h2>
@@ -487,10 +506,10 @@
         <div class="sns">
           <h2>SNS</h2>
           <a href="#" aria-label="Instagram"
-            ><img src="./images/main/instagram.webp" alt="인스타그램"
+            ><img src="./images/main/instagram.webp" alt=""
           /></a>
           <a href="#" aria-label="Facebook"
-            ><img src="./images/main/facebook.webp" alt="페이스북"
+            ><img src="./images/main/facebook.webp" alt=""
           /></a>
         </div>
       </div>
