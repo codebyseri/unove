@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UNOVE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap"
+    />
     <link rel="stylesheet" href="./css/index.css" />
     <link
       rel="stylesheet"
@@ -145,7 +151,7 @@
         <button class="mobile-menu-btn" aria-label="메뉴 열기">
           <i class="fa-solid fa-bars"></i>
         </button>
-        <span class="mobile-logo">UNOVE</span>
+        <span class="mobile-logo"><a href="./index.html">UNOVE</a></span>
         <div class="mobile-icons">
           <button aria-label="마이페이지">
             <i class="fa-regular fa-user"></i>
@@ -166,14 +172,14 @@
             <picture>
               <source
                 media="(max-width: 640px)"
-                srcset="./images/main/hero-moblie-01.png"
+                srcset="./images/main/hero-mobile-01.webp"
               />
               <source
                 media="(max-width: 1280px)"
-                srcset="./images/main/hero-tablet-01.png"
+                srcset="./images/main/hero-tablet-01.webp"
               />
               <img
-                src="./images/main/hero-desktop-01.png"
+                src="./images/main/hero-desktop-01.webp"
                 id="hero-desktop-img"
                 alt="어노브 메인 화보 1"
               />
@@ -183,14 +189,14 @@
             <picture>
               <source
                 media="(max-width: 640px)"
-                srcset="./images/main/hero-moblie-02.png"
+                srcset="./images/main/hero-mobile-02.webp"
               />
               <source
                 media="(max-width: 1280px)"
-                srcset="./images/main/hero-tabelt-02.png"
+                srcset="./images/main/hero-tablet-02.webp"
               />
               <img
-                src="./images/main/hero-desktop-02.png"
+                src="./images/main/hero-desktop-02.webp"
                 alt="어노브 메인 화보 2"
               />
             </picture>
@@ -199,14 +205,14 @@
             <picture>
               <source
                 media="(max-width: 640px)"
-                srcset="./images/main/hero-moblie-03.png"
+                srcset="./images/main/hero-mobile-03.webp"
               />
               <source
                 media="(max-width: 1280px)"
-                srcset="./images/main/hero-tabelt-03.png"
+                srcset="./images/main/hero-tablet-03.webp"
               />
               <img
-                src="./images/main/hero-desktop-03.png"
+                src="./images/main/hero-desktop-03.webp"
                 alt="어노브 메인 화보 3"
               />
             </picture>
@@ -215,14 +221,14 @@
             <picture>
               <source
                 media="(max-width: 640px)"
-                srcset="./images/main/hero-moblie-04.png"
+                srcset="./images/main/hero-mobile-04.webp"
               />
               <source
                 media="(max-width: 1280px)"
-                srcset="./images/main/hero-tabelt-04.png"
+                srcset="./images/main/hero-tablet-04.webp"
               />
               <img
-                src="./images/main/hero-desktop-04.png"
+                src="./images/main/hero-desktop-04.webp"
                 alt="어노브 메인 화보 4"
               />
             </picture>
@@ -231,14 +237,14 @@
             <picture>
               <source
                 media="(max-width: 640px)"
-                srcset="./images/main/hero-moblie-05.png"
+                srcset="./images/main/hero-mobile-05.webp"
               />
               <source
                 media="(max-width: 1280px)"
-                srcset="./images/main/hero-tabelt-05.png"
+                srcset="./images/main/hero-tablet-05.webp"
               />
               <img
-                src="./images/main/hero-desktop-05.png"
+                src="./images/main/hero-desktop-05.webp"
                 alt="어노브 메인 화보 5"
               />
             </picture>
@@ -260,7 +266,8 @@
           <article class="product-card">
             <div class="product-image">
               <img
-                src="./images/main/best-perfume-desktop.png"
+                src="./images/main/best-perfume.webp"
+                loading="lazy"
                 alt="어노브 향수 오 드 퍼퓸"
               />
               <div class="quick-actions">
@@ -287,7 +294,8 @@
           <article class="product-card">
             <div class="product-image">
               <img
-                src="./images/main/best-treatment-desktop.png"
+                src="./images/main/best-treatment.webp"
+                loading="lazy"
                 alt="어노브 딥 데미지 헤어 트리트먼트"
               />
               <div class="quick-actions">
@@ -312,7 +320,8 @@
           <article class="product-card">
             <div class="product-image">
               <img
-                src="./images/main/best-oil-desktop.png"
+                src="./images/main/best-oil.webp"
+                loading="lazy"
                 alt="어노브 실크 헤어 오일 에센스"
               />
               <div class="quick-actions">
@@ -336,7 +345,8 @@
           <article class="product-card soldout-card">
             <div class="product-image">
               <img
-                src="./images/main/best-shampoo-desktop.png"
+                src="./images/main/best-shampoo.webp"
+                loading="lazy"
                 alt="어노브 딥 데미지 리페어 단백질 샴푸"
               />
               <div class="quick-actions">
@@ -363,31 +373,33 @@
           muted
           loop
           playsinline
-          src="./images/main/brand-desktop.mp4"
+          preload="metadata"
+          poster="./images/main/brand-poster.webp"
+          src="./images/main/brand.mp4"
         >
           어노브 브랜드 스토리 클로즈업
         </video>
         <div class="thumbs" aria-label="브랜드 이미지 선택">
           <button type="button" class="is-active">
-            <img src="./images/main/story-thumb-0.jpg" alt="화보영상 1" />
+            <img src="./images/main/story-thumb-0.webp" loading="lazy" alt="화보영상 1" />
           </button>
-          <button type="button">
-            <img src="./images/main/story-thumb-1.png" alt="화보 2" />
+          <button type="button" data-full="./images/main/story-1.webp">
+            <img src="./images/main/story-thumb-1.webp" loading="lazy" alt="화보 2" />
           </button>
-          <button type="button">
-            <img src="./images/main/story-thumb-2.png" alt="화보 3" />
+          <button type="button" data-full="./images/main/story-2.webp">
+            <img src="./images/main/story-thumb-2.webp" loading="lazy" alt="화보 3" />
           </button>
-          <button type="button">
-            <img src="./images/main/story-thumb-3.png" alt="화보 4" />
+          <button type="button" data-full="./images/main/story-3.webp">
+            <img src="./images/main/story-thumb-3.webp" loading="lazy" alt="화보 4" />
           </button>
-          <button type="button">
-            <img src="./images/main/story-thumb-4.png" alt="화보 5" />
+          <button type="button" data-full="./images/main/story-4.webp">
+            <img src="./images/main/story-thumb-4.webp" loading="lazy" alt="화보 5" />
           </button>
-          <button type="button">
-            <img src="./images/main/story-thumb-5.png" alt="화보 6" />
+          <button type="button" data-full="./images/main/story-5.webp">
+            <img src="./images/main/story-thumb-5.webp" loading="lazy" alt="화보 6" />
           </button>
-          <button type="button">
-            <img src="./images/main/story-thumb-6.png" alt="화보 7" />
+          <button type="button" data-full="./images/main/story-6.webp">
+            <img src="./images/main/story-thumb-6.webp" loading="lazy" alt="화보 7" />
           </button>
         </div>
       </section>
@@ -415,14 +427,14 @@
             aria-label="이전 리뷰"
           ></button>
           <div class="review-strip" aria-label="포토 리뷰 목록">
-            <img src="./images/main/review-1.png" alt="포토 리뷰 1" />
-            <img src="./images/main/review-2.png" alt="포토 리뷰 2" />
-            <img src="./images/main/review-3.png" alt="포토 리뷰 3" />
-            <img src="./images/main/review-4.png" alt="포토 리뷰 4" />
-            <img src="./images/main/review-5.png" alt="포토 리뷰 5" />
-            <img src="./images/main/review-6.png" alt="포토 리뷰 6" />
-            <img src="./images/main/review-7.png" alt="포토 리뷰 7" />
-            <img src="./images/main/review-8.png" alt="포토 리뷰 8" />
+            <img src="./images/main/review-1.webp" loading="lazy" decoding="async" alt="포토 리뷰 1" />
+            <img src="./images/main/review-2.webp" loading="lazy" decoding="async" alt="포토 리뷰 2" />
+            <img src="./images/main/review-3.webp" loading="lazy" decoding="async" alt="포토 리뷰 3" />
+            <img src="./images/main/review-4.webp" loading="lazy" decoding="async" alt="포토 리뷰 4" />
+            <img src="./images/main/review-5.webp" loading="lazy" decoding="async" alt="포토 리뷰 5" />
+            <img src="./images/main/review-6.webp" loading="lazy" decoding="async" alt="포토 리뷰 6" />
+            <img src="./images/main/review-7.webp" loading="lazy" decoding="async" alt="포토 리뷰 7" />
+            <img src="./images/main/review-8.webp" loading="lazy" decoding="async" alt="포토 리뷰 8" />
           </div>
           <button
             type="button"
@@ -475,10 +487,10 @@
         <div class="sns">
           <h2>SNS</h2>
           <a href="#" aria-label="Instagram"
-            ><img src="./images/main/instagram.png" alt="인스타그램"
+            ><img src="./images/main/instagram.webp" alt="인스타그램"
           /></a>
           <a href="#" aria-label="Facebook"
-            ><img src="./images/main/facebook.png" alt="페이스북"
+            ><img src="./images/main/facebook.webp" alt="페이스북"
           /></a>
         </div>
       </div>

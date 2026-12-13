@@ -137,24 +137,48 @@ document.querySelectorAll(".bag-button").forEach((button) => {
 
 /* ==========================================================================
    BRAND VISUAL THUMBNAILS CONTROL
+   - 첫 번째 썸네일: 영상 재생 / 나머지: 고해상도 이미지(data-full) 표시
    ========================================================================== */
-const brandVideo = document.querySelector(".brand-visual video");
+const brandVisual = document.querySelector(".brand-visual");
+const brandVideo = brandVisual?.querySelector("video");
+const thumbButtons = document.querySelectorAll(".thumbs button");
 
-document.querySelectorAll(".thumbs button").forEach((button) => {
-  button.addEventListener("click", () => {
-    // 모든 썸네일 활성화 해제 후 현재 타겟 활성화
-    document.querySelectorAll(".thumbs button").forEach((item) => {
-      item.classList.remove("is-active");
+if (brandVisual) {
+  // 메인 이미지 태그를 JS로 생성해 영상 위에 겹쳐 둔다
+  const mainImg = document.createElement("img");
+  mainImg.classList.add("main-image");
+  mainImg.alt = "";
+  brandVisual.insertBefore(mainImg, brandVisual.firstChild);
+
+  thumbButtons.forEach((button, index) => {
+    button.addEventListener("click", () => {
+      thumbButtons.forEach((btn) => btn.classList.remove("is-active"));
+      button.classList.add("is-active");
+      mainImg.classList.remove("show");
+
+      if (index === 0) {
+        // 영상으로 복귀: 처음부터 다시 재생
+        if (brandVideo) {
+          brandVideo.currentTime = 0;
+          brandVideo.play().catch(() => {});
+        }
+        return;
+      }
+
+      // 이미지가 보이는 동안 뒤의 영상은 멈춰 둔다
+      brandVideo?.pause();
+      const thumbImg = button.querySelector("img");
+      const fullSrc = button.dataset.full || thumbImg.getAttribute("src");
+
+      // 페이드 아웃 -> src 변경 -> 페이드 인
+      setTimeout(() => {
+        mainImg.src = fullSrc;
+        mainImg.alt = `${thumbImg.alt} 메인`;
+        mainImg.classList.add("show");
+      }, 50);
     });
-    button.classList.add("is-active");
-
-    // 비디오 소스 핸들링 예외 처리 (썸네일 클릭 시 영상 초기화 재생 효과)
-    if (brandVideo) {
-      brandVideo.currentTime = 0;
-      brandVideo.play().catch(() => {});
-    }
   });
-});
+}
 
 /* ==========================================================================
    PHOTO REVIEWS SLIDE STRIP
@@ -185,42 +209,6 @@ btnTop?.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  const brandVisual = document.querySelector(".brand-visual");
-  const buttons = document.querySelectorAll(".thumbs button");
-
-  // 1. 메인 이미지 태그를 HTML 구조 변경 없이 JS로 동적 생성하여 삽입
-  const mainImg = document.createElement("img");
-  mainImg.classList.add("main-image");
-  brandVisual.insertBefore(mainImg, brandVisual.firstChild);
-
-  buttons.forEach((button, index) => {
-    button.addEventListener("click", () => {
-      // 모든 버튼에서 활성화 클래스 제거 후 현재 버튼에 추가
-      buttons.forEach((btn) => btn.classList.remove("is-active"));
-      button.classList.add("is-active");
-
-      // 클릭한 버튼 내부의 이미지 src 가져오기
-      const thumbImgSrc = button.querySelector("img").getAttribute("src");
-
-      // 💡 1번 버튼(첫 번째 썸네일)을 누르면 영상을 보여주고, 나머지는 이미지를 보여주는 로직
-      if (index === 0) {
-        // 부드럽게 사라진 후 영상이 보이도록
-        mainImg.classList.remove("show");
-      } else {
-        // 부드러운 교차 효과를 위해 페이드 아웃 -> src 변경 -> 페이드 인 처리
-        mainImg.classList.remove("show");
-
-        // 잠시 투명해진 틈을 타서 이미지를 바꾸고 다시 보여줌 (자연스러운 전환)
-        setTimeout(() => {
-          mainImg.src = thumbImgSrc;
-          mainImg.alt = button.querySelector("img").alt + " 메인";
-          mainImg.classList.add("show");
-        }, 50); // 0.05초 짧은 타이밍 조절
-      }
-    });
-  });
-});
 
 document.addEventListener("DOMContentLoaded", () => {
   // 1. 요소 선택
