@@ -157,6 +157,9 @@ li {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -9px;
   color: #101a33;
   font-size: 14px;
   opacity: 0.5;
@@ -349,9 +352,9 @@ li {
   white-space: nowrap;
   transition: color 0.2s ease;
 
+  /* 굵기를 바꾸면 글자 폭이 흔들리므로 색만 바꾼다 */
   &:hover {
     color: var(--navy);
-    font-weight: 700;
   }
 }
 
@@ -365,15 +368,16 @@ li {
 .util-icons {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
+  margin-right: -6px;
 }
 
 .util-icons button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   color: #fff;
   background: none;
   border: none;
@@ -419,8 +423,9 @@ li {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
   color: inherit;
   font-size: 20px;
 }
@@ -439,15 +444,16 @@ li {
 .mobile-icons {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 0;
+  margin-right: -9px;
 }
 
 .mobile-icons button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 40px;
+  height: 40px;
   color: inherit;
 }
 
@@ -623,6 +629,14 @@ li {
   margin-bottom: 60px;
 }
 
+.footer nav a {
+  text-underline-offset: 3px;
+}
+
+.footer nav a:hover {
+  text-decoration: underline;
+}
+
 .footer p {
   margin: 0 0 8px;
   color: var(--text);
@@ -710,15 +724,30 @@ li {
   border: none;
   transition:
     transform 0.22s,
+    box-shadow 0.22s,
+    opacity 0.22s,
+    visibility 0.22s,
     background-color 0.2s,
     color 0.2s;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.floating button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
 }
 
 .floating .float-top {
   background-color: #ffffff;
   color: var(--navy);
   border: 1px solid rgba(16, 26, 51, 0.15);
+}
+
+/* 맨 위로 버튼: 어느 정도 스크롤한 뒤에만 보이도록 */
+.floating .float-top:not(.is-visible) {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
 }
 
 .floating .float-inquiry {
@@ -836,12 +865,16 @@ li {
   .footer nav {
     margin-bottom: 32px;
     flex-wrap: wrap;
-    gap: 12px 20px;
+    gap: 0 20px;
+  }
+
+  .footer nav a {
+    padding: 8px 0;
   }
 
   .footer p {
-    font-size: 11px;
-    line-height: 1.4;
+    font-size: 12px;
+    line-height: 1.6;
   }
 
   .footer .mail {

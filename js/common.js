@@ -18,10 +18,14 @@
   const headerDesktop = document.querySelector("#header-desktop");
   const headerMobile = document.querySelector("#header-mobile");
 
+  const topButton = document.querySelector("#btn-top");
+
   function updateHeaderOnScroll() {
     const isScrolled = window.scrollY > 24;
     headerDesktop?.classList.toggle("is-scrolled", isScrolled);
     headerMobile?.classList.toggle("is-scrolled", isScrolled);
+    // 맨 위로 버튼은 한 화면의 절반 이상 내려왔을 때만 보여준다
+    topButton?.classList.toggle("is-visible", window.scrollY > window.innerHeight / 2);
   }
 
   window.addEventListener("scroll", updateHeaderOnScroll, { passive: true });
@@ -161,7 +165,7 @@
   });
 
   /* ════════════════ 맨 위로 버튼 ════════════════ */
-  document.querySelector("#btn-top")?.addEventListener("click", () => {
+  topButton?.addEventListener("click", () => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   });
