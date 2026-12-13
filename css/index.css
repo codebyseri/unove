@@ -118,7 +118,7 @@
 .reviews h2 {
   margin: 0;
   color: var(--navy);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-size: 32px;
   line-height: 1.4;
 }
@@ -399,11 +399,6 @@
   margin-top: 50px;
   font-size: 24px;
   line-height: 1.6;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--accent);
-  }
 }
 
 .review-wrap {
@@ -429,12 +424,6 @@
   height: 180px;
   border-radius: 5px;
   object-fit: cover;
-  transition: transform 0.25s ease;
-  cursor: pointer;
-}
-
-.review-strip img:hover {
-  transform: scale(1.03);
 }
 
 .review-nav {

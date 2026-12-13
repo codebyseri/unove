@@ -92,6 +92,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: "Suit", sans-serif;
   color: var(--navy);
@@ -138,7 +142,6 @@ li {
   align-items: center;
   justify-content: center;
   z-index: 110;
-  cursor: pointer;
 }
 
 #top-banner p {
@@ -759,6 +762,36 @@ li {
 .footer .disclaimer {
   margin-top: 12px;
   color: #8a8f99;
+}
+
+/* ════════════════ 준비 중 안내 토스트 ════════════════ */
+.toast {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 40px;
+  max-width: calc(100vw - 40px);
+  padding: 12px 20px;
+  border-radius: 24px;
+  background-color: var(--navy);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(16, 26, 51, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 10px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
 }
 
 /* ==========================================================================

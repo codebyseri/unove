@@ -91,14 +91,14 @@
     drawerCloseBtn?.focus();
   }
 
-  function closeMenu() {
+  function closeMenu({ restoreFocus = true } = {}) {
     if (!menuDrawer || !isDrawerOpen()) return;
     menuDrawer.classList.remove("active");
     menuOverlay?.classList.remove("active");
     menuDrawer.inert = true; // 닫힌 드로어 안으로 Tab 이동이 들어가지 않도록
     mobileMenuBtn?.setAttribute("aria-expanded", "false");
     document.body.style.overflow = "";
-    mobileMenuBtn?.focus();
+    if (restoreFocus) mobileMenuBtn?.focus();
   }
 
   if (menuDrawer) {
@@ -110,8 +110,14 @@
   mobileMenuBtn?.setAttribute("aria-controls", "mobileMenuDrawer");
 
   mobileMenuBtn?.addEventListener("click", openMenu);
-  drawerCloseBtn?.addEventListener("click", closeMenu);
-  menuOverlay?.addEventListener("click", closeMenu);
+  drawerCloseBtn?.addEventListener("click", () => closeMenu());
+  menuOverlay?.addEventListener("click", () => closeMenu());
+
+  // 드로어에서 페이지 안 섹션(#story 등)으로 이동하면 드로어를 닫는다
+  menuDrawer?.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href]");
+    if (link && link.getAttribute("href") !== "#") closeMenu({ restoreFocus: false });
+  });
 
   document.addEventListener("keydown", (event) => {
     if (!isDrawerOpen()) return;
@@ -142,7 +148,7 @@
 
   // 화면이 데스크톱 크기로 넓어지면 열려 있던 드로어를 닫는다
   window.matchMedia("(min-width: 769px)").addEventListener("change", (event) => {
-    if (event.matches) closeMenu();
+    if (event.matches) closeMenu({ restoreFocus: false });
   });
 
   // 하위 메뉴 아코디언
@@ -162,6 +168,29 @@
       parentLi?.classList.toggle("open");
       syncState();
     });
+  });
+
+  /* ════════════════ 준비 중 안내 토스트 ════════════════
+     아직 페이지가 없는 링크(href="#")와 기능 버튼(data-soon)을 누르면
+     맨 위로 튀어 오르는 대신 짧은 안내를 보여준다. */
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  document.body.append(toast);
+  let toastTimer = null;
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target.closest('a[href="#"], [data-soon]');
+    if (!target) return;
+    event.preventDefault();
+    showToast(target.matches("a") ? "준비 중인 페이지예요." : "준비 중인 기능이에요.");
   });
 
   /* ════════════════ 맨 위로 버튼 ════════════════ */
